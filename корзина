@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MebMag — современная корзина (модальная)</title>
+  <style>
+    :root{
+      --bg:#f7fafc; --card:#ffffff; --accent:#0ea5a4; --muted:#6b7280; --danger:#ef4444;
+      --max-w:1100px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background:var(--bg); color:#111}
+    .wrap{max-width:var(--max-w);margin:28px auto;padding:18px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7dd3fc);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    h1{font-size:18px;margin:0}
+
+    nav a{color:var(--muted);text-decoration:none;margin-left:10px}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+    .card{background:var(--card);border-radius:10px;padding:12px;border:1px solid #e6edf2;display:flex;gap:12px;align-items:center}
+    .thumb{width:110px;height:86px;flex-shrink:0;border-radius:8px;object-fit:cover;background:#eef2f7}
+    .meta h3{margin:0 0 6px 0;font-size:15px}
+    .meta p{margin:0;color:var(--muted);font-size:13px}
+    .price{color:var(--danger);font-weight:600;margin-top:6px}
+    .actions{margin-left:auto;display:flex;flex-direction:column;gap:8px}
+    .btn{background:var(--accent);color:#fff;border:none;padding:8px 10px;border-radius:8px;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+
+    /* Корзина — модал */
+    .cart-toggle{position:relative}
+    .cart-bubble{position:absolute;right:-10px;top:-10px;background:var(--danger);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px}
+
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:1000}
+    .modal-backdrop.open{display:flex}
+    .modal{width:100%;max-width:720px;background:var(--card);border-radius:12px;padding:18px;border:1px solid #e6edf2;box-shadow:0 10px 40px rgba(2,6,23,0.16)}
+    .modal h2{margin:0 0 8px 0}
+    .modal .items{max-height:360px;overflow:auto;margin-top:12px}
+    .modal .item{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed #eef2f5}
+    .modal .summary{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+    .qty-controls{display:inline-flex;gap:6px;align-items:center}
+    .qty-controls button{width:30px;height:30px;border-radius:6px;border:1px solid #d1e8e6;background:transparent;cursor:pointer}
+
+    .checkout-form{display:none;margin-top:12px;gap:8px}
+    .checkout-form.open{display:flex;flex-direction:column}
+    .input{padding:8px;border-radius:8px;border:1px solid #e6edf2}
+
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+
+    @media (max-width:600px){
+      .card{flex-direction:column;align-items:flex-start}
+      .actions{flex-direction:row;gap:10px;margin-left:0;width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">MM</div>
+        <div>
+          <h1>MebMag — мебель с уютом</h1>
+          <div style="font-size:13px;color:var(--muted)">Быстро. Просто. Красиво.</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px">
+        <nav>
+          <a href="#">Каталог</a>
+          <a href="#">Доставка</a>
+          <a href="#">Контакты</a>
+        </nav>
+
+        <div class="cart-toggle">
+          <button class="btn" id="openCart">Корзина</button>
+          <div class="cart-bubble" id="cartCount">0</div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="grid" id="products">
+        <!-- Продукты будут сгенерированы JS -->
+      </section>
+    </main>
+
+    <footer>© MebMag — 2025 · Сделано с заботой</footer>
+  </div>
+
+  <!-- Модальное окно корзины -->
+  <div class="modal-backdrop" id="cartModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 id="cartTitle">Ваша корзина</h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn ghost" id="continueShopping">Продолжить покупки</button>
+          <button class="btn" id="closeCart">Закрыть</button>
+        </div>
+      </div>
+
+      <div class="items" id="cartItems">
+        <p style="color:var(--muted)">Загрузка…</p>
+      </div>
+
+      <div class="summary">
+        <strong>Итого:</strong>
+        <div style="text-align:right">
+          <div id="cartTotal" style="font-weight:700">0 ₸</div>
+          <div style="color:var(--muted);font-size:13px">Без учёта доставки</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+        <button class="btn ghost" id="clearCart">Очистить</button>
+        <button class="btn" id="startCheckout">Оформить</button>
+      </div>
+
+      <form class="checkout-form" id="checkoutForm">
+        <input class="input" id="c-name" placeholder="Ваше имя" required>
+        <input class="input" id="c-phone" placeholder="Телефон" required>
+        <input class="input" id="c-address" placeholder="Адрес доставки" required>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+          <button type="button" class="btn ghost" id="cancelCheckout">Отмена</button>
+          <button type="submit" class="btn">Отправить заказ</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <script>
+    // Пример набора товаров — можно заменить на серверные данные
+    const PRODUCTS = [
+      {id:'p1',name:'Кресло «Уют»',price:250000,img:'https://vashdommebel.ru/images/product/019/019375/246-bbt5204-800f1-beige_1000_fabio.jpg'},
+      {id:'p2',name:'Диван «Сон»',price:1250000,img:'https://avatars.mds.yandex.net/i?id=4707d8e05cdd78f112d73d80d55ec3c4_l-5239800-images-thumbs&n=13'},
+      {id:'p3',name:'Кровать «Sleepart Ития»',price:554000,img:'кровать.webp'},
+      {id:'p4',name:'Шкаф «Green Cupboard»',price:599990,img:'https://avatars.mds.yandex.net/i?id=8ee373c9568ee9552e9fdf770baf1c1e7da7f08f4d454bae-10234572-images-thumbs&n=13'},
+      {id:'p5',name:'Диван «Comfort Luxe»',price:420000,img:'https://20.img.avito.st/image/1/1.1pTBzba4en33ZLh44aKKx6RveHt_bPh1t2l4f3Fkcnd3.3j4jgP6XLLgXx4BIZiEENehtydo3Y-xClcL1YrCNpp4'},
+      {id:'p6',name:'Кресло «Relax Pro»',price:85000,img:'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80'},
+      {id:'p7',name:'Стол «Oak Dining»',price:310000,img:'https://avatars.mds.yandex.net/i?id=b443925d034c79dd0419e3e54700b7f843a972ae-11003961-images-thumbs&n=13'}
+    ];
+
+    const CART_KEY = 'mebmag_cart_modal_v1';
+
+    function money(n){
+      return new Intl.NumberFormat('ru-RU').format(n) + ' ₸';
+    }
+
+    function loadCart(){
+      try{ return JSON.parse(localStorage.getItem(CART_KEY))||{} }catch(e){return {}} }
+    function saveCart(cart){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); updateCartBadge(); }
+
+    // Рендер каталога
+    const productsRoot = document.getElementById('products');
+    function renderProducts(){
+      productsRoot.innerHTML = '';
+      PRODUCTS.forEach(p=>{
+        const el = document.createElement('article'); el.className='card';
+        el.innerHTML = `
+          <img class="thumb" src="${p.img}" alt="${p.name}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=110 height=86><rect width=100% height=100% fill=\'#eef2f7\'/><text x=50% y=50% font-size=11 text-anchor=middle fill=\'#94a3b8\' dy=.3em">no image</text></svg>">
+          <div class="meta">
+            <h3>${p.name}</h3>
+            <p>Короткое описание продукта</p>
+            <div class="price">${money(p.price)}</div>
+          </div>
+          <div class="actions">
+            <button class="btn add" data-id="${p.id}">Добавить</button>
+            <button class="btn ghost" data-id="${p.id}" onclick="event.stopPropagation()">Подробнее</button>
+          </div>
+        `;
+        productsRoot.appendChild(el);
+      })
+    }
+
+    // Логика корзины — объект {id: qty}
+    function addToCart(id, qty=1){
+      const cart = loadCart(); cart[id] = (cart[id]||0)+qty; saveCart(cart); animateAdd(); }
+    function removeFromCart(id){ const cart = loadCart(); delete cart[id]; saveCart(cart); renderCartItems(); }
+    function setQty(id, qty){ const cart = loadCart(); if(qty<=0){ delete cart[id]; } else { cart[id]=qty } saveCart(cart); renderCartItems(); }
+    function clearCart(){ localStorage.removeItem(CART_KEY); renderCartItems(); updateCartBadge(); }
+
+    // Рендер модалки
+    const cartModal = document.getElementById('cartModal');
+    const cartItemsRoot = document.getElementById('cartItems');
+    const cartTotalEl = document.getElementById('cartTotal');
+
+    function renderCartItems(){
+      const cart = loadCart();
+      const entries = Object.entries(cart);
+      if(entries.length===0){ cartItemsRoot.innerHTML = '<p style="color:var(--muted)">Корзина пуста. Добавьте товары.</p>'; cartTotalEl.textContent = money(0); return }
+      cartItemsRoot.innerHTML = '';
+      let total = 0;
+      entries.forEach(([id,qty])=>{
+        const p = PRODUCTS.find(x=>x.id===id) || {name:id,price:0,img:''};
+        total += p.price * qty;
+        const item = document.createElement('div'); item.className='item';
+        item.innerHTML = `
+          <img src="${p.img}" class="thumb" alt="${p.name}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=56 height=46><rect width=100% height=100% fill=\\'#eef2f7\\'/></svg>'">
+          <div style="flex:1">
+            <div style="font-weight:600">${p.name}</div>
+            <div style="color:var(--muted);font-size:13px">${money(p.price)} × ${qty} = <strong>${money(p.price*qty)}</strong></div>
+          </div>
+          <div style="min-width:140px;text-align:right">
+            <div class="qty-controls">
+              <button data-action="dec" data-id="${id}">−</button>
+              <div style="min-width:34px;text-align:center">${qty}</div>
+              <button data-action="inc" data-id="${id}">+</button>
+            </div>
+            <div style="margin-top:8px"><button class="btn ghost" data-action="remove" data-id="${id}">Удалить</button></div>
+          </div>
+        `;
+        cartItemsRoot.appendChild(item);
+      });
+      cartTotalEl.textContent = money(total);
+    }
+
+    // Счётчик на кнопке
+    function updateCartBadge(){ const cart = loadCart(); const count = Object.values(cart).reduce((s,n)=>s+(n||0),0); document.getElementById('cartCount').textContent = count; }
+
+    // Анимация добавления
+    function animateAdd(){ const btns = document.querySelectorAll('.add'); btns.forEach(b=>{ b.disabled=true; b.textContent='Добавлено'; setTimeout(()=>{ b.disabled=false; b.textContent='Добавить' },700) }) }
+
+    // Слушатели
+    document.addEventListener('click', (e)=>{
+      if(e.target.matches('.add')){ addToCart(e.target.dataset.id); }
+      if(e.target.matches('[data-action="inc"]')){ const id=e.target.dataset.id; const cart=loadCart(); setQty(id,(cart[id]||0)+1); }
+      if(e.target.matches('[data-action="dec"]')){ const id=e.target.dataset.id; const cart=loadCart(); setQty(id,(cart[id]||0)-1); }
+      if(e.target.matches('[data-action="remove"]')){ removeFromCart(e.target.dataset.id); }
+    });
+
+    // Открыть/закрыть модал
+    document.getElementById('openCart').addEventListener('click', ()=>{ cartModal.classList.add('open'); cartModal.setAttribute('aria-hidden','false'); renderCartItems(); });
+    document.getElementById('closeCart').addEventListener('click', ()=>{ cartModal.classList.remove('open'); cartModal.setAttribute('aria-hidden','true'); });
+    document.getElementById('continueShopping').addEventListener('click', ()=>{ cartModal.classList.remove('open'); cartModal.setAttribute('aria-hidden','true'); });
+    document.getElementById('modalBackdrop')?.addEventListener('click', ()=>{});
+
+    // Очистка
+    document.getElementById('clearCart').addEventListener('click', ()=>{ if(confirm('Очистить корзину?')){ clearCart(); renderCartItems(); } });
+
+    // Оформление
+    const startCheckoutBtn = document.getElementById('startCheckout');
+    const checkoutForm = document.getElementById('checkoutForm');
+    const cancelCheckout = document.getElementById('cancelCheckout');
+
+    startCheckoutBtn.addEventListener('click', ()=>{
+      const cart = loadCart(); if(Object.keys(cart).length===0){ alert('Корзина пуста.'); return };
+      checkoutForm.classList.add('open');
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+    cancelCheckout.addEventListener('click', ()=>{ checkoutForm.classList.remove('open'); });
+
+    checkoutForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const name = document.getElementById('c-name').value.trim();
+      const phone = document.getElementById('c-phone').value.trim();
+      const address = document.getElementById('c-address').value.trim();
+      if(!name||!phone||!address){ alert('Заполните все поля'); return }
+      // Эмуляция отправки заказа — тут можно добавить отправку на сервер
+      alert('Спасибо, '+name+'! Ваш заказ принят. Мы свяжемся по ' + phone + '.');
+      clearCart(); renderCartItems(); checkoutForm.reset(); checkoutForm.classList.remove('open'); cartModal.classList.remove('open');
+    });
+
+    // Инициализация
+    renderProducts(); updateCartBadge(); renderCartItems();
+  </script>
+</body>
+</html>

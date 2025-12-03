@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Каталог — Мебель</title>
+  <style>
+    :root{
+      --accent:#0d6efd;
+      --muted:#6c757d;
+      --card-bg:#fff;
+      --bg:#f8f9fa;
+      --max-width:1200px;
+      --shadow:0 2px 8px rgba(0,0,0,.08);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#111}
+    .container{max-width:var(--max-width);margin:0 auto;padding:20px}
+
+    /* Header */
+    header.site-header{background:#fff;border-bottom:1px solid #e9ecef}
+    .header-row{display:flex;align-items:center;gap:20px;padding:14px 20px}
+    .logo{font-weight:700;color:var(--accent);font-size:20px}
+    .search{flex:1}
+    .search input{width:100%;padding:10px 12px;border:1px solid #ced4da;border-radius:6px}
+    .actions{display:flex;gap:12px;align-items:center}
+    .btn{background:var(--accent);color:#fff;padding:8px 12px;border-radius:6px;text-decoration:none;border:none;cursor:pointer}
+    .cart{display:flex;align-items:center;gap:6px}
+
+    /* Breadcrumb */
+    .breadcrumb{font-size:14px;color:var(--muted);padding:12px 20px}
+
+    /* Layout */
+    .layout{display:grid;grid-template-columns:280px 1fr;gap:20px;padding:20px}
+
+    /* Sidebar filters */
+    .filters{background:#fff;border-radius:10px;padding:16px;box-shadow:var(--shadow)}
+    .filters h3{margin:0 0 12px 0;font-size:16px}
+    .filter-group{margin-bottom:12px}
+    .filter-group label{display:block;font-size:14px;margin-bottom:6px}
+    .checkbox{display:flex;align-items:center;gap:8px;margin:6px 0}
+
+    /* Price range */
+    .price-range{display:flex;gap:8px;align-items:center}
+    .price-range input[type=range]{width:100%}
+
+    /* Products */
+    .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .sort-select select{padding:8px;border-radius:6px;border:1px solid #ced4da}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .card{background:var(--card-bg);border-radius:10px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+    .card img{width:100%;height:190px;object-fit:cover;border-radius:8px}
+    .card .title{font-weight:600;margin:10px 0 6px}
+    .card .price{color:var(--accent);font-weight:700}
+    .card .meta{font-size:13px;color:var(--muted);margin-bottom:8px}
+    .card .actions{margin-top:auto;display:flex;gap:8px}
+    .btn-outline{background:transparent;border:1px solid #ced4da;padding:8px;border-radius:6px;cursor:pointer}
+
+    /* Pagination */
+    .pagination{display:flex;gap:8px;justify-content:center;padding:20px}
+    .page{padding:8px 12px;border-radius:6px;background:#fff;border:1px solid #e9ecef;cursor:pointer}
+
+    /* Footer */
+    footer{padding:30px 20px;background:#fff;margin-top:26px;border-top:1px solid #e9ecef}
+
+    /* Responsive */
+    @media(max-width:980px){
+      .grid{grid-template-columns:repeat(2,1fr)}
+      .layout{grid-template-columns:1fr}
+      .filters{order:2}
+    }
+    @media(max-width:640px){
+      .grid{grid-template-columns:1fr}
+      .header-row{flex-wrap:wrap}
+      .logo{flex:0 0 100%}
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <div class="logo">МойМебель</div>
+      <div class="search"><input type="search" placeholder="Поиск по каталогу"></div>
+      <div class="actions">
+        <button class="btn" type="button">Каталог</button>
+        <div class="cart" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 6h14l-1.5 9h-11L6 6z" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Корзина (0)</span>
+        </div>
+      </div>
+    </div>
+    <div class="breadcrumb container">Главная / Для гостиной</div>
+  </header>
+
+  <main class="container">
+    <div class="layout">
+      <aside class="filters">
+        <h3>Фильтры</h3>
+        <div class="filter-group">
+          <label>Категория</label>
+          <div class="checkbox"><input type="checkbox" id="c1"><label for="c1">Диваны</label></div>
+          <div class="checkbox"><input type="checkbox" id="c2"><label for="c2">Кресла</label></div>
+          <div class="checkbox"><input type="checkbox" id="c3"><label for="c3">Стеллажи</label></div>
+        </div>
+        <div class="filter-group">
+          <label>Цена</label>
+          <div class="price-range">
+            <input type="number" id="minPrice" value="5000" style="width:90px;padding:8px;border:1px solid #ced4da;border-radius:6px"> —
+            <input type="number" id="maxPrice" value="50000" style="width:110px;padding:8px;border:1px solid #ced4da;border-radius:6px">
+          </div>
+          <input type="range" id="priceRange" min="0" max="100000" value="50000" style="margin-top:8px">
+        </div>
+        <div class="filter-group">
+          <label>Производитель</label>
+          <select style="width:100%;padding:8px;border-radius:6px;border:1px solid #ced4da">
+            <option>Все</option>
+            <option>Fortis</option>
+            <option>LocalBrand</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" id="applyFilters">Применить</button>
+          <button class="btn-outline" id="resetFilters">Сбросить</button>
+        </div>
+      </aside>
+
+      <section>
+        <div class="toolbar">
+          <div class="results"><strong id="resultCount">12</strong> товаров</div>
+          <div class="sort-select"><label style="margin-right:8px;font-size:14px;color:var(--muted)">Сортировать:</label><select id="sortBy"><option value="popular">Популярные</option><option value="price_asc">Цена: по возрастанию</option><option value="price_desc">Цена: по убыванию</option></select></div>
+        </div>
+
+        <div class="grid" id="productGrid">
+          <!-- Продуктовые карточки будут отрисованы JS -->
+        </div>
+
+        <div class="pagination" id="pagination"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
+        <div>
+          <h4>О магазине</h4>
+          <p style="color:var(--muted);max-width:420px">Интернет-магазин мебели. У нас удобная доставка и гарантия качества.</p>
+        </div>
+        <div>
+          <h4>Контакты</h4>
+          <p style="color:var(--muted)">Телефон: +7 (700) 000-00-00<br>Почта: info@example.com</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Модель данных (демо). Изображения — локальные плейсхолдеры.
+    const products = [];
+    for(let i=1;i<=24;i++){
+      products.push({
+        id:i,
+        title:`Гармония ${i}`,
+        price: Math.round(5000 + Math.random()*95000),
+        img: '/api/placeholder/400/300', // замените на реальные пути к картинкам
+        rating:Math.round(3+Math.random()*2)
+      })
+    }
+
+    const perPage = 9;
+    let currentPage = 1;
+    let filtered = products.slice();
+
+    function renderProducts(page=1){
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML='';
+      const start = (page-1)*perPage;
+      const pageItems = filtered.slice(start, start+perPage);
+      pageItems.forEach(p => {
+        const card = document.createElement('article');
+        card.className='card';
+        card.innerHTML = `
+          <img src="${p.img}" alt="${p.title}">
+          <div class="title">${p.title}</div>
+          <div class="meta">Артикул: ${p.id} · Рейтинг: ${p.rating}/5</div>
+          <div class="price">${p.price.toLocaleString()} ₸</div>
+          <div class="actions">
+            <button class="btn-outline" onclick="showDetails(${p.id})">Подробнее</button>
+            <button class="btn" onclick="addToCart(${p.id})">В корзину</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      })
+      document.getElementById('resultCount').textContent = filtered.length;
+      renderPagination();
+    }
+
+    function renderPagination(){
+      const total = Math.ceil(filtered.length / perPage) || 1;
+      const container = document.getElementById('pagination');
+      container.innerHTML='';
+      for(let i=1;i<=total;i++){
+        const btn = document.createElement('button');
+        btn.className='page';
+        btn.textContent = i;
+        if(i===currentPage) btn.style.fontWeight='700';
+        btn.addEventListener('click',()=>{currentPage=i;renderProducts(i)});
+        container.appendChild(btn);
+      }
+    }
+
+    // Фильтры (упрощённо)
+    document.getElementById('applyFilters').addEventListener('click',()=>{
+      const min = Number(document.getElementById('minPrice').value) || 0;
+      const max = Number(document.getElementById('maxPrice').value) || Infinity;
+      filtered = products.filter(p => p.price>=min && p.price<=max);
+      currentPage = 1; renderProducts();
+    })
+    document.getElementById('resetFilters').addEventListener('click',()=>{
+      filtered = products.slice();
+      document.getElementById('minPrice').value = 0;
+      document.getElementById('maxPrice').value = 100000;
+      currentPage = 1; renderProducts();
+    })
+    document.getElementById('priceRange').addEventListener('input',(e)=>{
+      document.getElementById('maxPrice').value = e.target.value;
+    })
+    document.getElementById('sortBy').addEventListener('change',(e)=>{
+      const v = e.target.value;
+      if(v==='price_asc') filtered.sort((a,b)=>a.price-b.price);
+      else if(v==='price_desc') filtered.sort((a,b)=>b.price-a.price);
+      else filtered.sort((a,b)=>a.id-b.id);
+      renderProducts(currentPage);
+    })
+
+    function showDetails(id){
+      const p = products.find(x=>x.id===id);
+      alert(p.title + '\nЦена: ' + p.price.toLocaleString() + ' ₸');
+    }
+    function addToCart(id){
+      alert('Товар ' + id + ' добавлен в корзину (демо)');
+    }
+
+    // Инициализация
+    renderProducts();
+  </script>
+</body>
+</html>
